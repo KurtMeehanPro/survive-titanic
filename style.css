@@ -8,7 +8,9 @@
 .site-menu summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .site-menu nav{position:absolute;right:0;top:calc(100% + .5rem);display:grid;gap:.15rem;width:max-content;max-width:min(88vw,20rem);padding:.4rem;margin:0;background:#101f30;border:1px solid #66727d;border-radius:.45rem;box-shadow:0 .6rem 1.8rem #070f1a99}
 .site-menu nav a{padding:.65rem .85rem;display:block;border-radius:.25rem;font-size:.96rem}.site-menu nav a:hover,.site-menu nav a[aria-current=page]{background:#27394c}
-.home{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,transparent 62%,#0f1a26 98%),url('north-atlantic.svg') center top / max(100%,1050px) auto no-repeat,#0f1a26}
+.home{position:relative;isolation:isolate;overflow:hidden}
+.with-sidebar main{background:linear-gradient(180deg,transparent 62%,#0f1a26 98%),url('north-atlantic.svg') center top / max(100%,1050px) auto no-repeat,#0f1a26}
+.with-sidebar main:not(.home){background-image:linear-gradient(180deg,#0a162462,#0f1a26 42rem),url('north-atlantic.svg')}
 .home .explorer{position:relative;padding-top:clamp(2rem,8vw,5rem);max-width:55rem}
 
 .sea-fin{position:absolute;left:var(--fin-x,60%);top:var(--fin-top,25rem);width:1.25rem;height:.7rem;background:#a7bbc9;clip-path:polygon(0 100%,58% 0,70% 92%,100% 100%);opacity:0;pointer-events:none;z-index:-1}
