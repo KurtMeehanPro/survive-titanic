@@ -1,0 +1,26 @@
+# Survive Titanic
+
+## Overview
+
+An interactive machine-learning demo based on records from the RMS Titanic. Enter an age, sex, and fare to see how a decision tree estimates survival. The site also includes a passenger memorial and an illustrated guide to the ship.
+
+[Play Survive Titanic](https://kurtmeehanpro.github.io/survive-titanic/)
+
+## Results Summary
+
+| Model | Held-out accuracy |
+| --- | ---: |
+| Depth-4 decision tree | 72.0% (154 of 214) |
+| Always predict the majority class | 57.9% (124 of 214) |
+
+The tree was fitted on 831 records from [Titanic3](https://hbiostat.org/data/repo/titanic). Passengers sharing a ticket were kept together when splitting the data, and only records with known age and fare were used for fitting or evaluation. This is a project holdout, not a Kaggle test score. The estimates illustrate patterns in the data; they cannot determine what would have happened to an individual.
+
+## Layout
+
+- `index.html` and `style.css` define the interface and historical sections.
+- `app.js` powers prediction, passenger search, and ship exploration.
+- `data.js` contains the fitted tree and the 1,309-record Titanic3 passenger roll. The roll is not a complete historical manifest.
+
+## Run Locally
+
+Serve the repository root with `python3 -m http.server 8000` and open `http://localhost:8000`. Prediction runs in the browser; no account or API key is needed.
