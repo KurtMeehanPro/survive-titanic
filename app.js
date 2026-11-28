@@ -95,7 +95,10 @@
   if(controls.sex) {
     for(const input of Object.values(controls))input.addEventListener('input',result);
     registerReel('age',[minimumAge,.5,...Array.from({length:D.ageMax},(_,i)=>i+1)],n=>n===minimumAge?'2 mo.':n===.5?'6 mo.':n);
-    registerReel('fare',[...Array.from({length:Math.floor(cap)+1},(_,i)=>i),cap],money);
+    // The reel is a shortcut; the number field still accepts exact fares.
+    const fares=[];
+    for(let value=0;value<cap;value+=value<50?1:10)fares.push(value);
+    registerReel('fare',[...fares,cap],money);
     result();
     const fin=document.createElement('span');fin.className='sea-fin';fin.setAttribute('aria-hidden','true');$('explorer').prepend(fin);
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
