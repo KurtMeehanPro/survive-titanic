@@ -80,12 +80,16 @@
 .page-title{font-size:clamp(2.1rem,5vw,3.65rem);letter-spacing:-.035em;margin-bottom:.8rem}
 
 /* Keep the passenger list compact rather than stretching its columns. */
-#memorial .mem-tools,#memorial #filter-help,#memorial .roster{width:min(100%,33rem)}
+/* Match the home layout while keeping the passenger table left-aligned. */
+.with-sidebar #memorial{width:min(calc(100% - clamp(1.1rem,4.8vw,3.5rem)),47rem);margin-inline:auto}
+#memorial .mem-tools,#memorial #filter-help,#memorial .roster{width:100%}
 #memorial .roster table{table-layout:fixed}
+#memorial .roster :is(th,td):first-child{white-space:normal;overflow-wrap:anywhere}
 #memorial .roster :is(th,td){padding:.52rem clamp(.32rem,1.65vw,.7rem);vertical-align:top;overflow-wrap:anywhere}
 #memorial .roster :is(th,td):nth-child(2){width:clamp(4.45rem,15vw,6.3rem)}
 #memorial .roster :is(th,td):nth-child(3){width:clamp(4.25rem,14vw,6rem)}
-@media(max-width:430px){#memorial .roster :is(th,td){font-size:.87rem}#memorial .roster :is(th,td):first-child{overflow-wrap:break-word}}
+@media(min-width:561px){#memorial .roster :is(th,td):nth-child(2){width:24%}#memorial .roster :is(th,td):nth-child(3){width:23%}}
+@media(max-width:430px){#memorial .roster :is(th,td){font-size:.87rem}}
 
 #memorial .mem-tools{display:block}
 #memorial .roster-controls{align-items:center;gap:.42rem}
