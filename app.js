@@ -23,54 +23,92 @@
   const bySplit = D.passengers.filter(p => p[5]!=='neither');
   const money = n => '£' + n.toLocaleString('en-GB',{maximumFractionDigits:2});
   function infer(x) {
-    let node=D.tree; const path=[];
+    let node=D.tree;
     while(node.length>1) {
-      const [f,t,a,b]=node; const left=x[f]<=t;
-      path.push([f,t,left]); node=left?a:b;
+      const [f,t,left,right]=node;
+      node=x[f]<=t?left:right;
     }
-    return {p:node[0],path};
+    return node[0];
   }
-  function explain([f,t,left]) {
-    if(f===0) return 'recorded sex ('+(left?'male':'female')+')';
-    const threshold=f===1? t.toLocaleString('en-GB',{maximumFractionDigits:1})+' years':money(Math.expm1(t));
-    return (f===1?'age':'fare')+' '+(left?'at or below ':'above ')+threshold;
+  const cap=Math.round(D.fareMax*100)/100, minimumAge=Math.round(D.ageMin*10000)/10000;
+  function display(p,message=''){
+    $('prob').textContent=p===null?'—':Math.round(100*p)+'%';
+    $('result').dataset.state=p===null?'none':p>=.5?'survival':'non-survival';
+    $('verdict').textContent=p===null?'No estimate':p>=.5?'Survival more likely':'Non-survival more likely';
+    $('range-note').hidden=!message;$('range-note').textContent=message;
   }
-  function mutedResult(message){
-    $('prob').textContent='—';$('verdict').textContent='No estimate';$('why').textContent=message;
-    $('person').textContent='No comparison';$('person-meta').textContent='Use a profile within the model’s observed range.';
-    $('prob').closest('.result').style.setProperty('--level',0);
+  function noMatch(message) {
+    display(null,message);
+    $('person').textContent='No passenger match';
+    $('person-meta').textContent='Choose a profile within the supported range.';
+    $('person-outcome').textContent='';
+    $('ticket-context').textContent='Closest profile based on your settings';
   }
   function result(){
     const sex=controls.sex.value, age=controls.age.valueAsNumber, fare=controls.fare.valueAsNumber;
-    if(!Number.isFinite(age)||!Number.isFinite(fare)) return mutedResult('Enter both a valid age and fare.');
-    if(fare<D.fareMin || fare>D.fareMax || age<D.ageMin || age>D.ageMax) {
-      if(fare>D.fareMax) {
-        mutedResult('The model saw fares up to '+money(D.fareMax)+'. It does not estimate fares beyond that range.');
-        $('person').textContent='Charlotte Drake Cardeza';
-        $('person-meta').replaceChildren('Historical context: the U.S. National Archives records that she occupied the most expensive stateroom and survived in lifeboat 3. ');
-        const src=document.createElement('a');src.href=archives;src.textContent='Read the record';$('person-meta').append(src);
-        return;
-      }
-      return mutedResult('Training age range: '+D.ageMin+' to '+D.ageMax+' years. Fare range: '+money(D.fareMin)+' to '+money(D.fareMax)+'.');
+    if(!Number.isFinite(age)||!Number.isFinite(fare)) return noMatch('Enter an age and fare to see an estimate.');
+    if(fare>cap) {
+      display(null,'No estimate. The highest fare in these records was '+money(cap)+'.');
+      $('ticket-context').textContent='RMS TITANIC · HISTORICAL CONTEXT';
+      $('person').textContent='Charlotte Drake Cardeza';
+      $('person-meta').replaceChildren('She occupied the most expensive stateroom. ');
+      const src=document.createElement('a');src.href=archives;src.textContent='Read the record';$('person-meta').append(src);
+      $('person-outcome').textContent='Recorded outcome: Survived · Lifeboat 3';
+      return;
     }
-    const {p,path}=infer([+(sex==='female'),age,Math.log1p(fare)]);
-    $('prob').textContent=Math.round(100*p)+'%';$('verdict').textContent=p>=.5?'Model predicts survival':'Model predicts non-survival';
-    $('why').textContent='The tree used '+path.map(explain).join('; ')+'. These are associations, not causes.';
-    $('prob').closest('.result').style.setProperty('--level',p);
+    if(fare<D.fareMin||age<minimumAge||age>D.ageMax)return noMatch('No estimate. Use an age from 2 months to '+D.ageMax+' years and a fare from '+money(D.fareMin)+' to '+money(cap)+'.');
+    const p=infer([+(sex==='female'),Math.max(age,D.ageMin),Math.log1p(Math.min(fare,D.fareMax))]);
+    display(p);
+    $('ticket-context').textContent='Closest profile based on your settings';
     const distance=q=>Math.abs(q[2]-age)/25 + Math.abs(Math.log1p(q[3])-Math.log1p(fare))/2 + +(q[1]!==sex)*2;
     let near=null,best=Infinity;
     for(const q of bySplit){const d=distance(q); if(d<best){near=q;best=d;}}
     $('person').textContent=near[0];
-    $('person-meta').textContent=face[near[1]]+' · Age '+near[2]+' · '+money(near[3])+' recorded fare · Actual outcome: '+(near[4]?'Survived':'Died')+'.';
+    $('person-meta').textContent=face[near[1]]+' · Age '+near[2]+' · '+money(near[3])+' recorded fare · '+near[6];
+    $('person-outcome').textContent='Recorded outcome: '+(near[4]?'Survived':'Died');
   }
-  for (const input of Object.values(controls)) input.addEventListener('input', result);
-  document.querySelectorAll('[data-dial]').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.dial,d=Number(b.dataset.dir),el=controls[k];
-    if(k==='sex') el.value=el.value==='male'?'female':'male';
-    else {const current=el.valueAsNumber;if(k==='age')el.value=Math.min(D.ageMax,Math.max(D.ageMin,Math.round((Number.isFinite(current)?current:25)+d)));
-    else el.value=Math.max(D.fareMin,Math.round((Number.isFinite(current)?current:12)+5*d));}
+  function registerReel(key,values,format) {
+    const el=$(key+'-reel'), field=controls[key];
+    const opts=values.map((value,i)=>{
+      const item=document.createElement('div');item.className='reel-step';item.textContent=format(value);
+      if(i===0||i===values.length-1)item.textContent='⚓︎ '+item.textContent;
+      item.setAttribute('aria-hidden','true');return item;
+    });
+    el.append(...opts);
+    let active=false;
+    function paint(i){el.dataset.index=String(i);}
+    function step(){return opts[0].offsetHeight||36;}
+    function seek(value){
+      if(!Number.isFinite(value))return;
+      let i=0;for(let j=1;j<values.length;j++)if(Math.abs(values[j]-value)<Math.abs(values[i]-value))i=j;
+      active=false;el.scrollTop=i*step();paint(i);
+    }
+    function choose(i){
+      i=Math.max(0,Math.min(values.length-1,i));field.value=String(values[i]);paint(i);result();
+    }
+    for(const event of ['pointerdown','wheel','touchstart'])el.addEventListener(event,()=>{active=true;},{passive:true});
+    el.addEventListener('scroll',()=>{if(active)choose(Math.round(el.scrollTop/step()));},{passive:true});
+    opts.forEach((option,i)=>option.addEventListener('click',()=>{seek(values[i]);choose(i);}));
+    field.addEventListener('input',()=>seek(field.valueAsNumber));
+    seek(field.valueAsNumber);
+  }
+  if(controls.sex) {
+    for(const input of Object.values(controls))input.addEventListener('input',result);
+    registerReel('age',[minimumAge,.5,...Array.from({length:D.ageMax},(_,i)=>i+1)],n=>n===minimumAge?'2 mo.':n===.5?'6 mo.':n);
+    registerReel('fare',[...Array.from({length:Math.floor(cap)+1},(_,i)=>i),cap],money);
     result();
-  });
+    const fin=document.createElement('span');fin.className='sea-fin';fin.setAttribute('aria-hidden','true');$('explorer').prepend(fin);
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      function drift(){
+        fin.style.setProperty('--fin-top',(25+Math.random()*6)+'rem');
+        fin.style.setProperty('--fin-x',(12+Math.random()*70)+'%');
+        fin.animate([{opacity:0,transform:'translateX(0)'},{opacity:.44,offset:.35},{opacity:0,transform:'translateX(5rem)'}],{duration:4500+Math.random()*3000});
+        window.setTimeout(drift,25000+Math.random()*30000);
+      }
+      window.setTimeout(drift,18000+Math.random()*16000);
+    }
+  }
+  if($('rows')) {
   let mode='';
   const buttons=[...document.querySelectorAll('[data-mode]')];
   const rows=[];
@@ -96,14 +134,17 @@
   buttons.forEach(b=>b.onclick=()=>{
     mode=mode===b.dataset.mode?'':b.dataset.mode;
     buttons.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.mode===mode)));
-    $('filter-help').textContent=mode?helps[mode]+' Other names stay visible.':'Highlights leave other names visible.';
+    $('filter-help').textContent=mode?helps[mode]:'';
     roster();
   });
   $('search').addEventListener('input',roster);
+  roster();
+  }
   function selectFact(i) {
     const [_,title,copy,url]=facts[i];$('fact-title').textContent=title;$('fact-text').textContent=copy;$('fact-link').href=url;
     document.querySelectorAll('[data-fact]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.fact)===i)));
   }
+  if($('facts')) {
   facts.forEach(([label],i)=>{
     const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.fact=i;$('facts').append(b);
   });
@@ -111,6 +152,7 @@
     b.onclick=()=>selectFact(Number(b.dataset.fact));
     if(b.classList.contains('point'))b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')selectFact(Number(b.dataset.fact));});
   });
-  $('metrics').textContent='Fitted on '+D.train+' passengers. On '+D.test+' held-out passengers it correctly classified '+D.correct+' ('+(100*D.correct/D.test).toFixed(1)+'%). Always predicting the training set’s majority outcome would get '+(100*D.baseline/D.test).toFixed(1)+'%.';
-  result();roster();selectFact(0);
+  selectFact(0);
+  }
+  if($('metrics')) $('metrics').textContent='Fitted on '+D.train+' passengers. On '+D.test+' held-out passengers it correctly classified '+D.correct+' ('+(100*D.correct/D.test).toFixed(1)+'%). Always predicting the training set’s majority outcome would get '+(100*D.baseline/D.test).toFixed(1)+'%.';
 })();

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About This Demo | Survive Titanic</title><meta name="description" content="A three-dial machine learning explorer, a passenger memorial, and a guide to the RMS Titanic.">
+<link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="app.js"></script></head>
+<body class="with-sidebar">
+<header class="mast"><a class="brand" href="./" aria-label="Survive Titanic" title="Survive Titanic"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor"/><path d="M19 7l-1 11-5 7 1-11z" fill="currentColor"/><path d="m6 16 4-1m12 2 4-1M16 3v3m0 20v3" stroke="currentColor"/></svg></a><details class="site-menu"><summary aria-label="Page menu"><span aria-hidden="true">•••</span></summary><nav aria-label="Main"><a href="./">Survive Titanic</a><a href="memorial.html">In Memoriam</a><a href="titanic.html">About the Titanic</a><a href="demo.html" aria-current="page">About This Demo</a></nav></details></header>
+<main>
+<section id="method" class="wrap secondary">
+<h2>How the model works</h2><p class="lede">This is a reversible baseline, not a Kaggle submission or a historical verdict.</p>
+<div class="method-grid"><div><h3>Training and testing</h3><p id="metrics"></p><p>Rows missing age or fare are shown in the memorial but not used to fit or evaluate the model. Known shared tickets stay on one side of the split.</p></div><div><h3>Three inputs, not three causes</h3><p>A small decision tree learns from sex, age, and recorded ticket fare. The estimate is the smoothed survival rate in a model leaf, not a personalized or calibrated probability. Fare can cover more than one person. Class, embarkation, and family size are not inputs.</p></div></div>
+</section>
+</main><footer class="wrap footer">RMS Titanic · Historical records and a machine learning demonstration.</footer>
+</body></html>

@@ -17,7 +17,8 @@ The tree was fitted on 831 records from [Titanic3](https://hbiostat.org/data/rep
 
 ## Layout
 
-- `index.html` and `style.css` define the interface and historical sections.
+- `index.html`, `memorial.html`, `titanic.html`, and `demo.html` are the game, passenger memorial, ship guide, and model notes.
+- `style.css`, `north-atlantic.svg`, and `ticket-paper.jpg` define the visual design.
 - `app.js` powers prediction, passenger search, and ship exploration.
 - `data.js` contains the fitted tree and the 1,309-record Titanic3 passenger roll. The roll is not a complete historical manifest.
 

@@ -1,59 +1,51 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survive Titanic</title><meta name="description" content="A three-dial machine learning explorer, a passenger memorial, and a guide to the RMS Titanic.">
 <link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="app.js"></script></head>
-<body>
-<header class="mast"><a class="brand" href="#explorer"><span aria-hidden="true">✧</span> TITANIC</a><nav aria-label="Main"><a href="#memorial">In Memoriam</a><a href="#ship">About the Titanic</a><a href="#method">About This Demo</a></nav></header>
-<main>
+<body class="with-sidebar">
+<header class="mast"><a class="brand" href="./" aria-label="Survive Titanic" title="Survive Titanic"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor"/><path d="M19 7l-1 11-5 7 1-11z" fill="currentColor"/><path d="m6 16 4-1m12 2 4-1M16 3v3m0 20v3" stroke="currentColor"/></svg></a><details class="site-menu"><summary aria-label="Page menu"><span aria-hidden="true">•••</span></summary><nav aria-label="Main"><a href="./" aria-current="page">Survive Titanic</a><a href="memorial.html">In Memoriam</a><a href="titanic.html">About the Titanic</a><a href="demo.html">About This Demo</a></nav></details></header>
+<main class="home">
 <section id="explorer" class="wrap explorer">
-<p class="eyebrow">1912 / A MACHINE LEARNING EXPLORER</p>
-<h1>See if you’d survive<br>the Titanic.</h1>
-<p class="lede">Turn three dials to build a hypothetical passenger profile. A model trained on historical records estimates the outcome.</p>
 <div class="instrument">
+<div class="result" id="result" data-state="none"><h1>Will you survive Titanic?</h1><output id="prob" aria-label="Estimated chance of survival" aria-describedby="verdict">—</output><span id="verdict" class="sr-only"></span></div>
 <div class="dials" aria-label="Passenger profile">
-<div class="dial" id="sexDial"><div class="dial-label" id="sexLabel">Sex</div><div class="dial-row"><button class="adjust" data-dial="sex" data-dir="-1" aria-label="Previous sex">−</button><select id="sex" aria-labelledby="sexLabel"><option value="male">Male</option><option value="female">Female</option></select><button class="adjust" data-dial="sex" data-dir="1" aria-label="Next sex">+</button></div></div>
-<div class="dial"><label class="dial-label" for="age">Age</label><div class="dial-row"><button class="adjust" data-dial="age" data-dir="-1" aria-label="Decrease age">−</button><input type="number" min="0" max="120" step="any" id="age" value="25" inputmode="decimal"><button class="adjust" data-dial="age" data-dir="1" aria-label="Increase age">+</button></div><div class="unit">years</div></div>
-<div class="dial"><label class="dial-label" for="fare">Fare</label><div class="dial-row"><button class="adjust" data-dial="fare" data-dir="-1" aria-label="Decrease fare">−</button><input type="number" min="0" step="any" id="fare" value="12" inputmode="decimal"><button class="adjust" data-dial="fare" data-dir="1" aria-label="Increase fare">+</button></div><div class="unit">1912 pounds sterling</div></div>
+<div class="dial sex-dial"><label class="dial-label" for="sex">Sex</label><select id="sex"><option value="male">Male</option><option value="female">Female</option></select></div>
+<div class="dial numeric"><label class="dial-label" for="age">Age</label>
+<div class="roller"><div class="reel" id="age-reel" data-roll="age" aria-label="Age scroll wheel"></div><div class="reel-mark" aria-hidden="true"></div></div>
+<input type="number" min="0.1667" max="76" step="any" id="age" value="25" inputmode="decimal" aria-describedby="age-unit"><div class="unit" id="age-unit">years</div></div><div class="dial numeric"><label class="dial-label" for="fare">Fare</label>
+<div class="roller"><div class="reel" id="fare-reel" data-roll="fare" aria-label="Fare scroll wheel"></div><div class="reel-mark" aria-hidden="true"></div></div>
+<input type="number" min="0" max="512.33" step="any" id="fare" value="12" inputmode="decimal" aria-describedby="fare-unit"><div class="unit" id="fare-unit">Year 1912 (pounds sterling)</div></div>
 </div>
-<div class="result" aria-live="polite"><div class="signal" aria-hidden="true"></div><div><p class="eyebrow">MODEL ESTIMATE</p><output id="prob">…</output></div><div class="result-copy"><strong id="verdict"></strong><p id="why"></p></div></div>
+<p id="range-note" role="status" hidden></p>
 </div>
-<div class="comparison" aria-live="polite"><p class="eyebrow">A REAL PASSENGER / CLOSEST PROFILE</p><h2 id="person"></h2><p id="person-meta"></p><p class="muted">A similar profile does not mean a similar fate.</p></div>
-</section>
-
-<section id="memorial" class="wrap secondary">
-<p class="eyebrow">01 / IN MEMORIAM</p><h2>Passenger Memorial</h2>
-<p class="lede">Remembering those who survived and those who died. This first roll contains the 1,309 passenger records in Titanic3, not a complete historical manifest or a crew list.</p>
-<div class="mem-tools"><fieldset><legend>Highlight in the roster</legend><div class="chips"><button data-mode="lived" aria-pressed="false">Lived</button><button data-mode="died" aria-pressed="false">Died</button><button data-mode="train" aria-pressed="false">Training set</button><button data-mode="test" aria-pressed="false">Testing set</button></div></fieldset>
-<label for="search">Find a passenger</label><input type="search" id="search" autocomplete="off" placeholder="Search by name"></div>
-<p id="filter-help" class="muted" aria-live="polite">Highlights leave other names visible. Testing records were never used to fit this model.</p>
-<div class="roster"><table><caption id="roster-count">Passenger records</caption><thead><tr><th scope="col">Passenger</th><th scope="col">Outcome</th><th scope="col">Class</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="muted">Historical records: <a href="https://hbiostat.org/data/repo/titanic">Titanic3 data notes</a>. Explore the broader <a href="https://www.encyclopedia-titanica.org/titanic-passenger-lists/">historical passenger lists</a>.</p>
-</section>
-
-<section id="ship" class="wrap secondary">
-<p class="eyebrow">02 / THE SHIP</p><h2>RMS Titanic</h2><p class="lede">Explore the ship and her voyage. Select a point on the drawing or a topic below.</p>
-<div class="ship-card">
-<div class="ship-figure">
-<svg viewBox="0 0 900 274" aria-label="Illustrated side profile of Titanic, bow toward the right" role="img">
-<defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#284957"/><stop offset="1" stop-color="#101d28"/></linearGradient></defs>
-<path d="M20 213H880V270H20Z" fill="url(#water)"/><path d="M0 222Q31 216 60 222T120 222T180 222T240 222T300 222T360 222T420 222T480 222T540 222T600 222T660 222T720 222T780 222T840 222T900 222" fill="none" stroke="#689394" opacity=".5"/>
-<path d="M71 179L93 211Q130 235 218 236H719Q780 236 826 204L862 157L824 172H85Z" fill="#111c24" stroke="#a9bec0" stroke-width="2"/><path d="M99 214Q145 233 218 236H719Q771 236 803 220L813 214Z" fill="#914e46"/><path d="M78 183H840" stroke="#b6a078" stroke-width="3"/>
-<path d="M135 171V155H215V142H311V128H686V143H752V157H801V174Z" fill="#e6dcc5" stroke="#a3a28f"/>
-<path d="M240 155H733M331 143H667M149 167H791" stroke="#506d72" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 9"/>
-<g fill="#b98547" stroke="#e3bf85" stroke-width="1"><path d="M340 128L348 78H381L377 128Z"/><path d="M420 128L428 71H461L457 128Z"/><path d="M500 128L508 70H541L537 128Z"/><path d="M580 128L588 77H621L617 128Z"/></g><path d="M348 80H381M428 73H461M508 72H541M588 79H621" stroke="#263642" stroke-width="12"/>
-<path d="M199 157L190 61M755 157L746 49M190 61L746 49M190 61L78 172M746 49L834 172" stroke="#c9b78f" stroke-width="1.5" fill="none"/>
-<path d="M195 241H718" stroke="#87a9a4" opacity=".45" stroke-dasharray="26 10"/>
-</svg>
-<button class="point" data-fact="2" style="--x:77%;--y:75%" aria-label="Hull dimensions">+</button>
-<button class="point" data-fact="4" style="--x:57%;--y:37%" aria-label="Funnels">+</button>
-<button class="point" data-fact="5" style="--x:83%;--y:24%" aria-label="Wireless">+</button>
-<button class="point" data-fact="6" style="--x:36%;--y:53%" aria-label="Lifeboats">+</button>
+<div class="explainer"><p>A <a href="https://github.com/KurtMeehanPro/survive-titanic#results-summary">decision tree model</a> trained on <a href="https://hbiostat.org/data/repo/titanic">historical records</a>.</p><p>These estimates are for education and entertainment purposes only.</p></div>
+<div class="ticket-pair">
+<article class="comparison ticket" aria-live="polite">
+<p class="ticket-overline" id="ticket-context">Closest profile based on your settings</p>
+<div class="ticket-top">
+<p class="ticket-line">White Star Line</p>
+<p class="ticket-subline">Royal and United States Mail Steamers</p>
+<svg aria-hidden="true" class="ticket-ship" viewBox="0 0 240 103">
+<defs><pattern id="engrave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="currentColor" stroke-width=".65"/></pattern></defs>
+<g stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+<path d="M13 71L223 68L232 62L228 73L204 88Q189 91 61 93L27 88Z" fill="url(#engrave)"/>
+<path d="M36 69v-7h18v-7h24v-9h92v6h14v7h24v9M50 78l150-3M57 84l142-4" fill="none"/>
+<path d="m84 46 4-17h10l-4 17m7 0 4-19h10l-4 19m8 0 4-20h10l-4 20m8 0 4-18h10l-4 18" fill="url(#engrave)"/>
+<path d="M51 62 62 19m129 41-8-42m-121 1q51 28 121-1m-121 6L21 70m162-47 39 44M79 52h90m-90 5h103m-116 6h120" fill="none"/>
+<path d="M73 66h105" stroke-dasharray="2 3"/>
+<path d="M6 93q18-2 32 0m-18 4 68 1m-34-4q68-1 127-1m-22 5 67-1m-27-5 34-2m-114 10 34-1" fill="none" opacity=".72"/>
+</g></svg>
+<h2>Passenger Ticket</h2>
 </div>
-<div class="ship-facts"><div class="chips" id="facts"></div><article id="fact-card" aria-live="polite"><h3 id="fact-title"></h3><p id="fact-text"></p><a id="fact-link" href="#ship">Source</a></article></div>
+<div class="ticket-name"><p>PASSENGER</p><h3 id="person">—</h3></div>
+<p id="person-meta"></p><p id="person-outcome" class="ticket-outcome"></p>
+</article>
+<aside class="ticket-reference" aria-labelledby="ticket-reference-title">
+<svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5h15l7 7v27H11zM26 5v8h7M16 20h12M16 26h12M16 32h9"/></svg>
+<h3 id="ticket-reference-title">White Star Line cabin passenger contract ticket, 1912</h3>
+<p><a href="https://www.nationalhistoricships.org.uk/sites/default/files/2023-02/e_shore_support.compressed.pdf#page=62">View the original ticket photo</a></p>
+<p class="credit">National Maritime Museum, Greenwich, MSS/076/064.</p>
+</aside>
 </div>
 </section>
-<section id="method" class="wrap secondary">
-<p class="eyebrow">03 / ABOUT THIS DEMO</p><h2>How the model works</h2><p class="lede">This is a reversible baseline, not a Kaggle submission or a historical verdict.</p>
-<div class="method-grid"><div><h3>Training and testing</h3><p id="metrics"></p><p>Rows missing age or fare are shown in the memorial but not used to fit or evaluate the model. Known shared tickets stay on one side of the split.</p></div><div><h3>Three inputs, not three causes</h3><p>A small decision tree learns from sex, age, and recorded ticket fare. The estimate is the smoothed survival rate in a model leaf, not a personalized or calibrated probability. Fare can cover more than one person. Class, embarkation, and family size are not inputs.</p></div></div>
-</section>
-</main><footer class="wrap footer">RMS Titanic · Historical records and a machine learning demonstration. <a href="#explorer">Back to the lock</a></footer>
+</main><footer class="wrap footer">RMS Titanic · Historical records and a machine learning demonstration.</footer>
 </body></html>

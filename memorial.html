@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Memoriam | Survive Titanic</title><meta name="description" content="A three-dial machine learning explorer, a passenger memorial, and a guide to the RMS Titanic.">
+<link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="app.js"></script></head>
+<body class="with-sidebar">
+<header class="mast"><a class="brand" href="./" aria-label="Survive Titanic" title="Survive Titanic"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor"/><path d="M19 7l-1 11-5 7 1-11z" fill="currentColor"/><path d="m6 16 4-1m12 2 4-1M16 3v3m0 20v3" stroke="currentColor"/></svg></a><details class="site-menu"><summary aria-label="Page menu"><span aria-hidden="true">•••</span></summary><nav aria-label="Main"><a href="./">Survive Titanic</a><a href="memorial.html" aria-current="page">In Memoriam</a><a href="titanic.html">About the Titanic</a><a href="demo.html">About This Demo</a></nav></details></header>
+<main>
+<section id="memorial" class="wrap secondary">
+<h1 class="page-title">In Memoriam</h1>
+<div class="mem-tools"><div class="chips roster-controls" role="group" aria-label="Passenger roster controls"><button data-mode="lived" aria-pressed="false">Lived</button><button data-mode="died" aria-pressed="false">Died</button><button data-mode="train" aria-pressed="false">Training set</button><button data-mode="test" aria-pressed="false">Testing set</button><input type="search" id="search" aria-label="Passenger name" autocomplete="off" placeholder="Search by name"></div></div>
+<p id="filter-help" class="muted" aria-live="polite"></p>
+<div class="roster"><table><caption id="roster-count">Passenger records</caption><thead><tr><th scope="col">Passenger</th><th scope="col">Outcome</th><th scope="col">Ticket class</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Historical records: <a href="https://hbiostat.org/data/repo/titanic">Titanic3 data notes</a>.<br>Explore the broader <a href="https://www.encyclopedia-titanica.org/titanic-passenger-lists/">historical passenger lists</a>.</p>
+</section>
+</main><footer class="wrap footer">RMS Titanic · Historical records and a machine learning demonstration.</footer>
+</body></html>
