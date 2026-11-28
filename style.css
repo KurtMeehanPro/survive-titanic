@@ -15,10 +15,17 @@
 
 .sea-fin{position:absolute;left:var(--fin-x,60%);top:var(--fin-top,25rem);width:1.25rem;height:.7rem;background:#a7bbc9;clip-path:polygon(0 100%,58% 0,70% 92%,100% 100%);opacity:0;pointer-events:none;z-index:-1}
 .instrument{position:relative;padding:clamp(.63rem,2.3vw,1.15rem);border:1px solid #9d845e;border-radius:.8rem;background:linear-gradient(136deg,#2c3a48,#172536 55%,#1e2e3b);box-shadow:0 1.15rem 2.9rem #030913a0,inset 0 1px #b5a17c}
-.home .result{grid-template-columns:minmax(0,1fr) auto;margin:0 0 clamp(.45rem,2vw,.85rem);gap:.55rem;min-height:4.8rem;border-color:#5c6975;background:#091624;padding:clamp(.6rem,2vw,1rem) clamp(.65rem,3vw,1.25rem);text-align:left}
+.home .result{grid-template-columns:minmax(0,1fr);justify-items:center;margin:0 0 clamp(.45rem,2vw,.85rem);gap:clamp(.4rem,1.4vw,.8rem);min-height:0;border-color:#5c6975;background:#091624;padding:clamp(.65rem,2vw,1.15rem);text-align:center}
 .result h1{margin:0;font-size:clamp(1.14rem,4.3vw,2.25rem);letter-spacing:-.025em}
 .result[data-state=survival]{--signal:#8ae6b2}.result[data-state=non-survival]{--signal:#ff9b97}.result[data-state=none]{--signal:#b2bdca}
-#prob{font-size:clamp(2rem,6.8vw,3.9rem);font-weight:650;letter-spacing:-.055em}
+.result-reading{display:grid;justify-items:center;gap:.3rem;max-width:100%}
+.result-value{--scene-width:clamp(2.4rem,8vw,4.8rem);display:grid;grid-template-columns:var(--scene-width) auto var(--scene-width);gap:clamp(.2rem,1.2vw,.6rem);align-items:center}
+.result-scene{width:100%;height:auto;grid-column:1;grid-row:1}
+.result[data-state=none] .result-scene{visibility:hidden}
+.scene-aboard,.scene-water{display:none}
+.result[data-state=survival] .scene-aboard,.result[data-state=non-survival] .scene-water{display:inline}
+#prob{grid-column:2;grid-row:1;font-size:clamp(2.7rem,8vw,4.85rem);font-weight:650;letter-spacing:-.055em}
+#prob-label{color:var(--muted);font-size:clamp(.75rem,2.7vw,.94rem);line-height:1.25}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .home .dials{gap:clamp(.35rem,2vw,.84rem);align-items:stretch;grid-template-columns:minmax(0,.76fr) repeat(2,minmax(0,1fr))}
 .home .dial{display:flex;flex-direction:column;gap:.42rem;align-items:stretch;padding:.55rem clamp(.24rem,1.5vw,.75rem);background:linear-gradient(#182638,#2e4153 55%,#1b2b3b);border-color:#827457;box-shadow:inset 0 1px #a9966b70;border-radius:.48rem}
