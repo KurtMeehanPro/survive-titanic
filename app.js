@@ -44,7 +44,7 @@
     $('person-outcome').textContent='';
     $('ticket-context').textContent='Closest profile based on your settings';
   }
-  function result(){
+  function result(userInitiated = false){
     const sex=controls.sex.value, age=controls.age.valueAsNumber, fare=controls.fare.valueAsNumber;
     if(!Number.isFinite(age)||!Number.isFinite(fare)) return noMatch('Enter an age and fare to see an estimate.');
     if(fare>cap) {
@@ -66,6 +66,7 @@
     $('person').textContent=near[0];
     $('person-meta').textContent=face[near[1]]+' · Age '+near[2]+' · '+money(near[3])+' recorded fare · '+near[6];
     $('person-outcome').textContent='Recorded outcome: '+(near[4]?'Survived':'Died');
+    if (userInitiated) window.TitanicAnalytics?.predictionUsed();
   }
   function registerReel(key,values,format) {
     const el=$(key+'-reel'), field=controls[key];
@@ -84,7 +85,7 @@
       active=false;el.scrollTop=i*step();paint(i);
     }
     function choose(i){
-      i=Math.max(0,Math.min(values.length-1,i));field.value=String(values[i]);paint(i);result();
+      i=Math.max(0,Math.min(values.length-1,i));field.value=String(values[i]);paint(i);result(true);
     }
     for(const event of ['pointerdown','wheel','touchstart'])el.addEventListener(event,()=>{active=true;},{passive:true});
     el.addEventListener('scroll',()=>{if(active)choose(Math.round(el.scrollTop/step()));},{passive:true});
@@ -93,7 +94,7 @@
     seek(field.valueAsNumber);
   }
   if(controls.sex) {
-    for(const input of Object.values(controls))input.addEventListener('input',result);
+    for(const input of Object.values(controls))input.addEventListener('input',()=>result(true));
     registerReel('age',[minimumAge,.5,...Array.from({length:D.ageMax},(_,i)=>i+1)],n=>n===minimumAge?'2 mo.':n===.5?'6 mo.':n);
     // The reel is a shortcut; the number field still accepts exact fares.
     const fares=[];
