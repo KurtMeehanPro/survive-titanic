@@ -25,3 +25,13 @@ The tree was fitted on 831 records from [Titanic3](https://hbiostat.org/data/rep
 ## Run Locally
 
 Serve the repository root with `python3 -m http.server 8000` and open `http://localhost:8000`. Prediction runs in the browser; no account or API key is needed.
+
+### Anonymous analytics
+
+The public home page counts a page view and at most one prediction-use event per
+loaded page instance (a valid user-driven dial change, not the initial automatic
+estimate). The sender does not transmit model inputs, estimated probabilities,
+passenger selections, IDs, cookies, or referrers, and is disabled on local
+previews. Requests are nonblocking; failed analytics do not affect the demo.
+On macOS, run the offline JavaScriptCore harness from the repository root:
+`/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc tests/analytics-jsc.js`.
